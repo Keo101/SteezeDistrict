@@ -117,13 +117,20 @@
       to { opacity: 1; transform: translateY(0); }
     }
     #contact-modal::backdrop,
-    #admin-login-modal::backdrop {
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(5px);
+    #admin-login-modal::backdrop,
+    #refund-policy-modal::backdrop {
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
     }
     #contact-modal[open],
-    #admin-login-modal[open] {
+    #admin-login-modal[open],
+    #refund-policy-modal[open] {
       animation: modal-enter 220ms ease-out both;
+    }
+    #refund-policy-modal.is-closing {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+      transition: opacity 220ms ease, transform 220ms ease;
     }
     @keyframes modal-enter {
       from { opacity: 0; transform: translateY(12px) scale(0.985); }
@@ -139,6 +146,71 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-white selection:text-black">
+
+  <!-- MANDATORY REFUNDS & EXCHANGES POLICY POPUP -->
+  <dialog id="refund-policy-modal" aria-modal="true" aria-labelledby="refund-policy-title" class="bg-neutral-950 text-white border border-neutral-800 p-6 sm:p-8 w-[calc(100%-2rem)] max-w-2xl shadow-2xl">
+    <div class="border-b border-neutral-800 pb-4 mb-5">
+      <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500 mb-1">Store Policy Notice</p>
+      <h2 id="refund-policy-title" class="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
+        REFUNDS &amp; EXCHANGES POLICY – STEEZE DISTRICT
+      </h2>
+    </div>
+
+    <div class="max-h-[55vh] overflow-y-auto custom-scrollbar pr-2 space-y-4 text-sm text-neutral-300 leading-relaxed">
+      <p>
+        At Steeze District, all orders are placed and processed through our suppliers. Due to our supplier agreements and ordering arrangements, we do not offer voluntary refunds or cancellations once an order has been processed.
+      </p>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-2">Exchanges</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-neutral-300">
+          <li>We allow exchanges on eligible products, subject to supplier approval and stock availability.</li>
+          <li>Exchange requests must be submitted within 1–3 days of receiving your order.</li>
+          <li>Products must be unused, unworn and returned in their original condition and packaging.</li>
+          <li>Customers must provide proof of purchase and photographs where necessary.</li>
+          <li>Any exchange request must be approved by Steeze District before the product is returned.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-2">Important Notice</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-neutral-300">
+          <li>Please ensure that you select the correct size, colour and product before placing your order.</li>
+          <li>We are unable to offer voluntary refunds for change-of-mind requests.</li>
+          <li>Supplier-related restrictions do not remove any consumer rights you may have under South African law.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-2">Defective or Incorrect Products</h3>
+        <p>
+          If you receive a defective, damaged or incorrect product, please contact us immediately. We will assess the issue and provide an appropriate remedy in accordance with applicable South African consumer protection laws.
+        </p>
+      </div>
+
+      <p>
+        By placing an order with Steeze District, you acknowledge and agree to these terms, subject to your statutory consumer rights.
+      </p>
+
+      <p class="font-semibold text-white">
+        Thank you for shopping with Steeze District.
+      </p>
+    </div>
+
+    <div class="mt-6 pt-5 border-t border-neutral-800">
+      <label for="accept-refund-policy" class="flex items-start sm:items-center gap-3 cursor-pointer select-none group">
+        <input
+          type="checkbox"
+          id="accept-refund-policy"
+          onchange="handlePolicyAccept(this)"
+          class="mt-0.5 sm:mt-0 h-5 w-5 shrink-0 accent-white bg-neutral-900 border-neutral-700 rounded cursor-pointer"
+        >
+        <span class="text-xs sm:text-sm font-bold uppercase tracking-wide text-neutral-200 group-hover:text-white transition-colors">
+          I have read and accept the REFUNDS &amp; EXCHANGES POLICY – STEEZE DISTRICT
+        </span>
+      </label>
+    </div>
+  </dialog>
 
   <!-- Top Announcement Bar -->
   <div class="bg-white text-black text-xs font-bold py-1.5 text-center tracking-widest uppercase">
@@ -825,7 +897,36 @@
 
     const syncChannel = new BroadcastChannel('steeze_district_sync');
 
+    function initRefundPolicyModal() {
+      const policyModal = document.getElementById('refund-policy-modal');
+      if (!policyModal) return;
+
+      // Prevent Escape key from closing the modal without ticking the checkbox
+      policyModal.addEventListener('cancel', (event) => {
+        event.preventDefault();
+      });
+
+      // Remove this if-check if you want the popup to appear on every single page reload even in the same tab
+      if (sessionStorage.getItem('sd_refund_policy_accepted') === 'true') {
+        return;
+      }
+
+      policyModal.showModal();
+    }
+
+    function handlePolicyAccept(checkbox) {
+      if (!checkbox.checked) return;
+      const policyModal = document.getElementById('refund-policy-modal');
+      sessionStorage.setItem('sd_refund_policy_accepted', 'true');
+      policyModal.classList.add('is-closing');
+      setTimeout(() => {
+        policyModal.close();
+        policyModal.classList.remove('is-closing');
+      }, 220);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      initRefundPolicyModal();
       loadState();
       applySiteSettings();
       document.getElementById('admin-category').addEventListener('change', handleProductCategoryChange);
@@ -2640,3 +2741,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
